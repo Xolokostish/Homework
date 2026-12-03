@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 from lark import Lark
-from lark.exceptions import LarkError
+from lark.exceptions import LarkError, VisitError
 
 from .errors import ConfigError
 from .transformer import ConfigTransformer
@@ -24,6 +24,10 @@ def translate(text):
     try:
         tree = build_parser().parse(text)
         config = ConfigTransformer().transform(tree)
+    except VisitError as exc:
+        if isinstance(exc.orig_exc, ConfigError):
+            raise exc.orig_exc
+        raise ConfigError(str(exc.orig_exc)) from exc
     except LarkError as exc:
         raise ConfigError(str(exc)) from exc
     return yaml.safe_dump(

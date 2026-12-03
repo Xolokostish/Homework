@@ -31,11 +31,15 @@ class ConfigTransformer(Transformer):
         return result
 
     def const_decl(self, items):
-        """Запоминает значение константы в окружении."""
-        name = str(items[0])
+        """Запоминает значение константы в окружении.
+
+        Ключевое слово global может присутствовать в items,
+        поэтому имя и значение берутся с конца списка.
+        """
+        name = str(items[-2])
         if name in self.constants:
             raise ConfigError(f"Константа уже объявлена: {name}")
-        self.constants[name] = items[1]
+        self.constants[name] = items[-1]
         return None
 
     def const_ref(self, items):
