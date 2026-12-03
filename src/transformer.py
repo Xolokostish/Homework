@@ -22,9 +22,16 @@ class ConfigTransformer(Transformer):
         return (str(items[0]), items[1])
 
     def dict(self, items):
-        """Собирает словарь, запрещая повторные ключи."""
+        """Собирает словарь, запрещая повторные ключи.
+
+        Пустой словарь даёт placeholder None в items,
+        такие элементы пропускаются.
+        """
         result = {}
-        for name, value in items:
+        for item in items:
+            if item is None:
+                continue
+            name, value = item
             if name in result:
                 raise ConfigError(f"Повторный ключ словаря: {name}")
             result[name] = value
