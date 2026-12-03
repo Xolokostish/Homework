@@ -1,0 +1,21 @@
+start: statement*
+
+?statement: const_decl
+          | dict
+
+const_decl: /global(?![a-z0-9_])/ NAME "=" value ";"
+
+?value: number
+      | dict
+      | const_ref
+
+dict: "([" [pair ("," pair)* ","?] "])"
+pair: NAME ":" value
+const_ref: "@(" NAME ")"
+number: NUMBER
+
+NUMBER: /[+-]?\d+\.?\d*[eE][+-]?\d+/
+NAME: /[a-z][a-z0-9_]*/
+
+%ignore /\{#[\s\S]*?#\}/
+%ignore /\s+/
